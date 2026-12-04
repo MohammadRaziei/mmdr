@@ -99,6 +99,8 @@ jobs:
         with:
           python-version: "3.12"
 
+      - uses: astral-sh/setup-uv@v7
+
       - uses: actions/download-artifact@v4
         with:
           path:           dist
@@ -108,12 +110,14 @@ jobs:
       - name: Install wheel + test deps
         shell: bash
         run: |
-          # Runtime deps come from PyPI; the wheel itself must come from ./dist
-          # (--no-index would make novasvg unresolvable).
+          # Runtime deps come from pyproject.toml, so the novasvg range is written in one place only
+          # (it used to be repeated here as ==0.11.5 and went stale); the wheel itself must come from ./dist
+          # (--no-index on the first command would make novasvg unresolvable).
           # numpy is only needed by the tests (it is optional at runtime)
-          pip install "novasvg==0.11.5" numpy pytest pytest-cov
-          pip install --no-index --no-deps --upgrade --find-links ./dist mmdr
-          pip check
+          uv pip install --system -r pyproject.toml --extra numpy
+          uv pip install --system pytest pytest-cov
+          uv pip install --system --no-index --no-deps --reinstall --find-links ./dist mmdr
+          uv pip check --system
 
       - uses: JesseTG/rm@v1.0.3 
         with:
@@ -165,8 +169,10 @@ jobs:
         with:
           python-version: "3.12"
 
+      - uses: astral-sh/setup-uv@v7
+
       - name: Install docs dependencies
-        run: pip install mkdocs-material mkdocstrings[python]
+        run: uv pip install --system mkdocs-material "mkdocstrings[python]"
 
       - name: Build docs
         run: |
