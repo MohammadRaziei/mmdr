@@ -1,6 +1,8 @@
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 
+mod fonts;
+
 // ---------------------------------------------------------------------------
 // Backend selector — default is merman
 // ---------------------------------------------------------------------------
@@ -144,6 +146,7 @@ fn backends() -> Vec<&'static str> {
 fn _mmdr(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add_function(wrap_pyfunction!(render, m)?)?;
     m.add_function(wrap_pyfunction!(backends, m)?)?;
+    m.add_function(wrap_pyfunction!(fonts::find_fallback_font, m)?)?;
     m.add("__version__", env!("CARGO_PKG_VERSION"))?;
     Ok(())
 }

@@ -5,6 +5,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- PNG and raw pixel output drew characters missing from the diagram's font (for example Chinese labels) as empty boxes. mmdr now looks for an installed
+  font that has them, and warns if there is none. SVG output is unchanged. Limits: one fallback font per diagram, which then draws all of its text;
+  only the first face of a `.ttc` collection is considered; node sizes are still computed by the backend without knowing about this font.
+
 ## [0.4.2] - 2026-12-04
 
 ### Changed

@@ -18,3 +18,7 @@ def render(
 def backends() -> List[str]:
     """Return the list of SVG backends compiled into this wheel."""
     ...
+
+def find_fallback_font(text: str) -> tuple[str | None, str]:
+    """Installed font covering what the usual font lacks, and the characters still missing."""
+    ...

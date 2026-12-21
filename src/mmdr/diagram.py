@@ -14,6 +14,7 @@ from typing import TYPE_CHECKING
 import novasvg
 
 from . import _mmdr
+from ._fonts import with_fallback_font
 
 if TYPE_CHECKING:
     import numpy as np
@@ -72,7 +73,7 @@ class Diagram:
         height: float | None,
         background: str | None,
     ) -> "novasvg.Bitmap":
-        doc = novasvg.Document.load_from_data(self.svg())
+        doc = novasvg.Document.load_from_data(with_fallback_font(self.svg()))
         if doc is None:  # novasvg signals a parse error with None, not an exception
             raise ValueError("SVG parse error: novasvg could not load the document")
         # novasvg's default background is opaque black, so transparency must be explicit.
