@@ -5,10 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-22
+
 ### Fixed
 - PNG and raw pixel output drew characters missing from the diagram's font (for example Chinese labels) as empty boxes. mmdr now looks for an installed
   font that has them, and warns if there is none. SVG output is unchanged. Limits: one fallback font per diagram, which then draws all of its text;
   only the first face of a `.ttc` collection is considered; node sizes are still computed by the backend without knowing about this font.
+- Not verified: the fix was written from reading the code of mmdr and novasvg 0.11.6 and was not run on macOS, where the problem was reported.
+  CI (Linux) covers only that it builds and the tests pass.
 
 ## [0.4.2] - 2026-12-04
 
@@ -135,7 +139,9 @@ First public release.
 - Several publish-workflow issues (build matrix formatting, `maturin` flags,
   `pytest` invocation and working directory).
 
-[Unreleased]: https://github.com/mohammadraziei/mmdr/compare/v0.4.1...HEAD
+[Unreleased]: https://github.com/mohammadraziei/mmdr/compare/v0.4.3...HEAD
+[0.4.3]: https://github.com/mohammadraziei/mmdr/compare/v0.4.2...v0.4.3
+[0.4.2]: https://github.com/mohammadraziei/mmdr/compare/v0.4.1...v0.4.2
 [0.4.1]: https://github.com/mohammadraziei/mmdr/compare/v0.4.0...v0.4.1
 [0.4.0]: https://github.com/mohammadraziei/mmdr/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/mohammadraziei/mmdr/compare/v0.2.0...v0.3.0

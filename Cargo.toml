@@ -1,6 +1,6 @@
 [package]
 name = "mmdr-python"
-version = "0.4.2"
+version = "0.4.3"
 edition = "2021"
 authors = ["Mohammad Raziei <mohammadraziei1375@gmail.com>"]
 description = "Python bindings for Mermaid rendering — two SVG backends (mermaid-rs-renderer and merman); rasterization is done in Python via novasvg"
