@@ -10,9 +10,9 @@ does per-glyph fallback by then, delete it together with src/fonts.rs.
 
 from __future__ import annotations
 
+import html
 import re
 import warnings
-import xml.etree.ElementTree as ET
 
 import novasvg.fonts
 
@@ -23,18 +23,15 @@ _registered: dict[str, str] = {}  # font path -> private family name
 _ATTRIBUTE = re.compile(r"""(\bfont-family\s*=\s*["'])""")
 _CSS = re.compile(r"(\bfont-family\s*:\s*)")
 _ROOT = re.compile(r"<svg\b[^>]*>")
+_HIDDEN = re.compile(r"<(style|script|defs)\b.*?</\1\s*>|<!--.*?-->", re.S)
+_TAG = re.compile(r"<[^>]*>")
 
 
 def _visible_text(svg: str) -> str:
-    try:
-        root = ET.fromstring(svg)
-    except ET.ParseError:
-        return ""
-    return "".join(
-        "".join(element.itertext())
-        for element in root.iter()
-        if element.tag.rsplit("}", 1)[-1] in ("text", "foreignObject")
-    )
+    """All text a viewer could see. Regex instead of an XML parser: a parse error
+    (HTML entities, unclosed tags inside labels) must not silently disable the fallback."""
+    svg = _HIDDEN.sub(" ", svg)
+    return html.unescape(_TAG.sub(" ", svg))
 
 
 def _register(path: str) -> str | None:

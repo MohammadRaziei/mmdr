@@ -5,6 +5,9 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+- Font fallback no longer depends on the SVG being strict XML.
+
 ## [0.4.3] - 2026-12-22
 
 ### Fixed

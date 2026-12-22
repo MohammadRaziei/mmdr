@@ -25,3 +25,11 @@ def test_chinese_labels_differ_or_warn():
         warnings.simplefilter("always")
         first, second = png("用户"), png("客户")
     assert first != second or caught
+
+
+def test_visible_text_survives_html_entities():
+    svg = "<svg><style>.a{x:用}</style><text>&#29992;&nbsp;户<br></text></svg>"
+    assert "户" in _fonts._visible_text(svg)
+    assert "&#" not in _fonts._visible_text(svg)
+    assert "用" in _fonts._visible_text(svg)  # from the character reference, not the CSS
+    assert _fonts._visible_text("<svg><style>.a{x:客}</style></svg>").strip() == ""
