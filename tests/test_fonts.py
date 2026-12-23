@@ -41,5 +41,10 @@ def test_visible_text_survives_html_entities():
     assert _fonts._visible_text("<svg><style>.a{x:客}</style></svg>").strip() == ""
 
 
+def test_visible_text_reads_text_inside_defs():
+    svg = "<svg><defs><g><text>用户</text></g></defs><use href='#x'/></svg>"
+    assert "用户" in _fonts._visible_text(svg)
+
+
 def test_visible_text_reads_cdata():
     assert "用" in _fonts._visible_text("<svg><text><![CDATA[用户]]></text></svg>")

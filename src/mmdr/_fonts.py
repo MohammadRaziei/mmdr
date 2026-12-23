@@ -23,13 +23,13 @@ _registered: dict[str, str] = {}  # font path -> private family name
 _ATTRIBUTE = re.compile(r"""(\bfont-family\s*=\s*["'])""")
 _CSS = re.compile(r"(\bfont-family\s*:\s*)")
 _ROOT = re.compile(r"<svg\b[^>]*>")
-_HIDDEN = re.compile(r"<(style|script|defs)\b.*?</\1\s*>|<!--.*?-->", re.S)
+_HIDDEN = re.compile(r"<(style|script)\b.*?</\1\s*>|<!--.*?-->", re.S)
 _TAG = re.compile(r"<[^>]*>")
 _CDATA = re.compile(r"<!\[CDATA\[(.*?)\]\]>", re.S)
 
 
 def _visible_text(svg: str) -> str:
-    """All text a viewer could see. Regex instead of an XML parser: a parse error
+    """All text a viewer could see (merman keeps label text inside <defs>, so that is kept). Regex instead of an XML parser: a parse error
     (HTML entities, unclosed tags inside labels) must not silently disable the fallback."""
     svg = _HIDDEN.sub(" ", _CDATA.sub(r"\1", svg))
     return html.unescape(_TAG.sub(" ", svg))
