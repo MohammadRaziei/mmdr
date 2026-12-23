@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Fixed
 - Font fallback no longer depends on the SVG being strict XML.
+- Font fallback also reads text inside CDATA sections.
 
 ## [0.4.3] - 2026-12-22
 

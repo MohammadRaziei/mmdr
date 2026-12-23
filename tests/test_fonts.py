@@ -1,7 +1,7 @@
 import warnings
 
 import mmdr
-from mmdr import _fonts
+from mmdr import _fonts, _mmdr
 
 
 def test_ascii_diagram_is_left_alone():
@@ -24,7 +24,13 @@ def test_chinese_labels_differ_or_warn():
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
         first, second = png("用户"), png("客户")
-    assert first != second or caught
+    svg = mmdr.render("flowchart LR\n  A[用户] --> B[ok]").svg()
+    seen = _fonts._visible_text(svg)
+    found = _mmdr.find_fallback_font(seen)
+    assert first != second or caught, (
+        f"text seen: {' '.join(seen.split())[:200]!r}; "
+        f"find_fallback_font -> {found!r}; svg head: {svg[:300]!r}"
+    )
 
 
 def test_visible_text_survives_html_entities():
@@ -33,3 +39,7 @@ def test_visible_text_survives_html_entities():
     assert "&#" not in _fonts._visible_text(svg)
     assert "用" in _fonts._visible_text(svg)  # from the character reference, not the CSS
     assert _fonts._visible_text("<svg><style>.a{x:客}</style></svg>").strip() == ""
+
+
+def test_visible_text_reads_cdata():
+    assert "用" in _fonts._visible_text("<svg><text><![CDATA[用户]]></text></svg>")
