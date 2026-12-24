@@ -33,6 +33,11 @@ def test_chinese_labels_differ_or_warn():
     )
 
 
+def test_fallback_is_never_a_placeholder_font():
+    path, _ = _mmdr.find_fallback_font("用户客户")
+    assert path is None or "lastresort" not in str(path).lower()
+
+
 def test_visible_text_survives_html_entities():
     svg = "<svg><style>.a{x:用}</style><text>&#29992;&nbsp;户<br></text></svg>"
     assert "户" in _fonts._visible_text(svg)

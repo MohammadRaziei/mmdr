@@ -28,7 +28,32 @@ fn missing_in(data: &[u8], index: u32, chars: &BTreeSet<char>) -> Option<BTreeSe
     if tables.glyf.is_none() && tables.cff.is_none() {
         return None;
     }
-    Some(chars.iter().copied().filter(|&c| face.glyph_index(c).is_none()).collect())
+    let mut missing = BTreeSet::new();
+    let mut covered = 0usize;
+    let mut distinct = BTreeSet::new();
+    for &c in chars {
+        match face.glyph_index(c) {
+            Some(id) => {
+                covered += 1;
+                distinct.insert(id.0);
+            }
+            None => {
+                missing.insert(c);
+            }
+        }
+    }
+    // Placeholder fonts (Apple's LastResort) give a whole Unicode block one shared glyph.
+    if covered >= 2 && distinct.len() * 2 <= covered {
+        return None;
+    }
+    Some(missing)
+}
+
+/// Fonts that "cover" everything by drawing a box for the character's Unicode block.
+fn is_placeholder(face: &fontdb::FaceInfo) -> bool {
+    let squash = |s: &str| s.to_ascii_lowercase().replace([' ', '.', '-', '_'], "");
+    face.families.iter().any(|(name, _)| squash(name).contains("lastresort"))
+        || squash(&face.post_script_name).contains("lastresort")
 }
 
 /// Returns `(font_path, still_missing)` for the characters of `text`.
@@ -70,7 +95,7 @@ fn search(chars: &BTreeSet<char>) -> (Option<PathBuf>, String) {
     // (missing count, distance from regular weight, path): smallest wins.
     let mut best: Option<((usize, u16, PathBuf), BTreeSet<char>)> = None;
     for face in db.faces() {
-        if face.style != Style::Normal {
+        if face.style != Style::Normal || is_placeholder(face) {
             continue;
         }
         let path = match &face.source {
