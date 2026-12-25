@@ -5,21 +5,29 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.3] - 2026-12-25
+
 ### Fixed
-- Font fallback no longer depends on the SVG being strict XML.
-- Font fallback also reads text inside CDATA sections.
-- Font fallback no longer picks placeholder fonts such as Apple's LastResort, which "cover" every character by drawing the same box for a whole
+- PNG and raw pixel output now use an installed fallback font for characters
+  missing from the diagram's font (for example, Chinese labels) instead of
+  rendering them as empty boxes. mmdr warns if no suitable font is found.
+  SVG output is unchanged.
+- Font fallback no longer requires strictly valid XML and now detects text
+  inside CDATA sections and `<defs>`, where merman stores diagram labels.
+- Font fallback now excludes placeholder fonts such as Apple's LastResort,
+  which claim to cover every character but render the same box for an entire
   Unicode block.
-- Font fallback now sees labels that merman stores inside `<defs>`; before, it saw no text at all and never ran.
 
-## [0.4.3] - 2026-12-22
+### Known limitations
+- Only one fallback font is selected per diagram and used for all of its text.
+- Only the first face of a `.ttc` font collection is considered.
+- Node sizes are still computed by the backend without accounting for the
+  fallback font.
 
-### Fixed
-- PNG and raw pixel output drew characters missing from the diagram's font (for example Chinese labels) as empty boxes. mmdr now looks for an installed
-  font that has them, and warns if there is none. SVG output is unchanged. Limits: one fallback font per diagram, which then draws all of its text;
-  only the first face of a `.ttc` collection is considered; node sizes are still computed by the backend without knowing about this font.
-- Not verified: the fix was written from reading the code of mmdr and novasvg 0.11.6 and was not run on macOS, where the problem was reported.
-  CI (Linux) covers only that it builds and the tests pass.
+### Verification
+- The fix is based on code inspection of mmdr and novasvg 0.11.6 and has not
+  been verified on macOS, where the issue was reported.
+- Linux CI only verifies that the project builds and the tests pass.
 
 ## [0.4.2] - 2026-12-04
 
